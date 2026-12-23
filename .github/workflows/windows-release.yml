@@ -6,6 +6,9 @@ on:
 
 name: Windows release
 
+permissions:
+  contents: write
+
 jobs:
   build:
     name: Build Windows release
