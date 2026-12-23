@@ -17,7 +17,17 @@ use eframe::wasm_bindgen::{self, prelude::*};
 /// You can add more callbacks like this if you want to call in to your code.
 #[cfg(target_arch = "wasm32")]
 #[wasm_bindgen]
-pub fn start(canvas_id: &str) -> Result<(), eframe::wasm_bindgen::JsValue> {
-    let app = NodeGraphExample::default();
-    eframe::start_web(canvas_id, Box::new(app))
+pub async fn start(
+    canvas: eframe::web_sys::HtmlCanvasElement,
+) -> Result<(), eframe::wasm_bindgen::JsValue> {
+    let runner = eframe::WebRunner::new();
+    let result = runner
+        .start(
+            canvas,
+            eframe::WebOptions::default(),
+            Box::new(|_cc| Ok(Box::new(NodeGraphExample::default()))),
+        )
+        .await;
+    std::mem::forget(runner);
+    result
 }
