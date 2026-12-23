@@ -1,0 +1,26 @@
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+name: Windows release
+
+jobs:
+  build:
+    name: Build Windows release
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup default stable && rustup update stable
+      - name: Build release exe
+        run: cargo build --release -p egui_node_graph2_example
+      - uses: actions/upload-artifact@v4
+        with:
+          name: egui-node-graph-demo-windows
+          path: target/release/egui_node_graph2_example.exe
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" target/release/egui_node_graph2_example.exe --title "Windows release ${{ github.ref_name }}" --notes "Windows (x86_64) build of the egui_node_graph2 demo app. Download and run the .exe."
