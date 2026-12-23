@@ -115,9 +115,19 @@
     <script type="module">
         import init, { start } from "./eframe_template.js";
 
+        const canvas = document.getElementById("the_canvas_id");
+
+        canvas.addEventListener("webglcontextlost", (event) => {
+            event.preventDefault();
+            console.warn("WebGL context lost");
+        });
+        canvas.addEventListener("webglcontextrestored", () => {
+            console.log("WebGL context restored, reloading…");
+            location.reload();
+        });
+
         async function main() {
             await init("./eframe_template_bg.wasm");
-            const canvas = document.getElementById("the_canvas_id");
             await start(canvas);
             console.log("egui app started.");
             document.getElementById("loading").remove();
